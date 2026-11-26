@@ -1,0 +1,170 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Pessoas com deficiência no Censo 2022</title>
+  <meta name="description" content="Onde estão e como vivem as pessoas com deficiência no Brasil, comparadas com o resto da população: mapa por estado, município e área de ponderação, e gráficos para qualquer município. Microdados do Censo Demográfico 2022.">
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="Pessoas com deficiência no Censo 2022">
+  <meta property="og:description" content="Mapa e gráficos para qualquer município: trabalho, renda, escolaridade e domicílio das pessoas com deficiência, ao lado do resto da população.">
+  <meta property="og:locale" content="pt_BR">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Crect width='16' height='16' rx='3' fill='%230d1117'/%3E%3Crect x='2.5' y='2.5' width='5' height='11' rx='1' fill='%23e76624'/%3E%3Crect x='8.5' y='6.5' width='5' height='7' rx='1' fill='%23338ced'/%3E%3C/svg%3E">
+  <script>
+    try {
+      const t = localStorage.getItem('tema');
+      if (t && t !== 'escuro') document.documentElement.dataset.theme = t;
+    } catch { /* modo privado */ }
+  </script>
+  <link rel="preload" as="font" type="font/woff2" href="./fonts/ahn-latin.woff2" crossorigin>
+  <!-- a do MapLibre vem ANTES: as nossas regras de popup têm a mesma
+       especificidade e precisam ganhar pela ordem -->
+  <link rel="stylesheet" href="./css/vendor/maplibre-gl.css" />
+  <link rel="stylesheet" href="./css/style.css">
+  <link rel="stylesheet" href="./css/pcd.css">
+  <script defer src="./js/vendor/maplibre-gl.js"></script>
+  <script defer src="./js/vendor/pmtiles.js"></script>
+  <script defer src="./js/vendor/d3.min.js"></script>
+  <link rel="dns-prefetch" href="https://tiles.openfreemap.org">
+  <link rel="preconnect" href="https://tiles.openfreemap.org" crossorigin>
+</head>
+<body>
+  <header id="app-header">
+    <h1>Pessoas com deficiência<span class="h1-sub">Censo 2022</span></h1>
+    <div id="sel-nivel" role="group" aria-label="Nível geográfico"></div>
+
+    <!-- Busca de município: a forma mais curta de chegar a um lugar. Escolher
+         recorta o mapa nele e leva os gráficos junto. -->
+    <div id="busca-box">
+      <input id="busca-mun" type="search" autocomplete="off" spellcheck="false"
+             placeholder="Buscar município ou estado…  ( / )"
+             aria-label="Buscar município ou estado" aria-controls="busca-lista">
+      <ul id="busca-lista" role="listbox" hidden></ul>
+    </div>
+
+    <span class="h-espaco"></span>
+    <div id="sel-baixar" role="group" aria-label="Baixar">
+      <button id="btn-csv" type="button" title="Baixar os valores deste mapa em CSV">CSV</button>
+      <button id="btn-png" type="button" title="Montar e baixar a imagem do mapa">PNG</button>
+    </div>
+    <a class="link-voltar" href="./metodologia.html">metodologia →</a>
+    <button id="btn-tema" type="button" title="Mudar para tema claro"></button>
+  </header>
+
+  <div id="app-layout">
+    <aside id="sidebar">
+      <div id="sb-content">
+        <h2>Indicador</h2>
+        <div id="sel-indicador" class="combo">
+          <button id="ind-botao" type="button" aria-haspopup="listbox"
+                  aria-expanded="false" aria-label="Escolher indicador"></button>
+          <div id="ind-lista" role="listbox" hidden>
+            <input id="ind-busca" type="search" placeholder="filtrar&hellip;"
+                   aria-label="Filtrar indicadores" autocomplete="off">
+            <div id="ind-opcoes"></div>
+          </div>
+        </div>
+        <!-- Grupo: de quem é o número. As duas comparações (diferença e razão)
+             são a pergunta do site; os grupos por tipo vêm depois. -->
+        <label id="modo-linha" class="grupo-linha">De quem
+          <select id="sel-modo" aria-label="Grupo"></select>
+        </label>
+        <div id="sb-texto">
+          <p id="ind-desc"></p>
+          <p id="ind-aviso" hidden></p>
+        </div>
+      </div>
+    </aside>
+
+    <div id="map-panel">
+      <div id="carregando">Carregando o mapa...</div>
+      <div id="gr-titulo" class="gr-texto" contenteditable="true" spellcheck="false"></div>
+      <div id="gr-fonte"  class="gr-texto" contenteditable="true" spellcheck="false"></div>
+      <div id="gr-nota" hidden>
+        <div id="gr-nota-alca">
+          <span>nota</span>
+          <span class="gr-nota-btns">
+            <button id="gr-nota-refazer" type="button" title="Refazer o texto automático"
+                    aria-label="Refazer o texto automático">&#8635;</button>
+            <button id="gr-nota-fechar" type="button" title="Tirar a nota da figura"
+                    aria-label="Tirar a nota da figura">&times;</button>
+          </span>
+        </div>
+        <div id="gr-nota-texto" contenteditable="true" spellcheck="false"></div>
+      </div>
+
+      <div id="mapa-controles">
+        <span id="foco-chip" hidden>
+          <span id="foco-nome"></span>
+          <button id="foco-sair" type="button" aria-label="Sair do recorte"
+                  title="Sair do recorte (Esc)">&times;</button>
+        </span>
+        <span id="foco-dica"></span>
+        <label id="gr-filhos-linha" class="so-foco">Mostrar
+          <select id="gr-filhos"></select>
+        </label>
+        <label class="so-foco" title="Sobre quais unidades os cortes de cor são calculados">Cortes
+          <select id="gr-escala">
+            <option value="local" selected>do recorte</option>
+            <option value="nacional">nacional</option>
+          </select>
+        </label>
+        <label title="Paleta de cores do mapa">Cores
+          <select id="sel-paleta" aria-label="Paleta de cores"></select>
+        </label>
+        <label title="Com malha densa, a linha de divisa domina a imagem">Bordas
+          <select id="sel-borda" aria-label="Cor das bordas">
+            <option value="contraste">de contraste</option>
+            <option value="tom">tom do preenchimento</option>
+            <option value="nenhuma" selected>sem borda</option>
+          </select>
+        </label>
+      </div>
+
+      <button id="btn-limpo" type="button" title="Modo limpo (só o Brasil, para print)">
+        <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor"
+             stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M3 7V4h3M18 4h3v3M21 17v3h-3M6 20H3v-3"/>
+          <rect x="7.5" y="8" width="9" height="8" rx="1.5"/>
+        </svg>
+      </button>
+      <div id="choro-legend"></div>
+
+      <div id="fig-panel" hidden>
+        <div id="fig-cabeca">
+          <span>Figura</span>
+          <button id="fig-cancelar" type="button" title="Cancelar (Esc)" aria-label="Cancelar">&times;</button>
+        </div>
+        <div id="fig-corpo">
+          <label>Legenda <select id="fig-canto"></select></label>
+          <label class="fig-caixa"><input id="fig-limpo" type="checkbox"> sem mapa de fundo</label>
+          <label class="fig-caixa"><input id="fig-nota" type="checkbox" checked> nota</label>
+          <p class="fig-nota">Título, fonte e nota se editam no lugar, sobre o mapa. A legenda e a nota se arrastam.</p>
+          <button id="fig-salvar" type="button">salvar PNG</button>
+        </div>
+      </div>
+    </div>
+
+    <button id="gp-toggle" type="button" class="aba" aria-controls="graf-panel"
+            title="Recolher os gráficos">&rsaquo;</button>
+
+    <!-- Metade da tela: os gráficos de UMA unidade. Brasil de saída; a busca
+         e o clique no mapa trocam a unidade. -->
+    <section id="graf-panel" aria-label="Gráficos da unidade escolhida">
+      <header id="graf-cab">
+        <div>
+          <h2 id="graf-titulo">Brasil</h2>
+          <p id="graf-sub"></p>
+        </div>
+        <button id="graf-brasil" type="button" hidden title="Voltar aos gráficos do Brasil">Brasil</button>
+      </header>
+      <div id="graf-box"></div>
+      <footer id="app-footer">Censo Demográfico 2022, IBGE · microdados da amostra, acesso controlado ·
+        estimativas ponderadas pelo peso amostral · malhas: IBGE via
+        <a href="https://ipeagit.github.io/geobr/" target="_blank" rel="noopener">geobr</a></footer>
+    </section>
+  </div>
+
+  <script src="./js/main.js" type="module"></script>
+</body>
+</html>

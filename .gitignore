@@ -1,0 +1,23 @@
+# recorte de Poços de Caldas que ficou nesta pasta antes dela virar o site;
+# não faz parte do repositório
+areas_ponderacao_2022_pocos_de_caldas.*
+
+# R
+.Rproj.user/
+.Rhistory
+.RData
+*.Rproj
+Rplots.pdf
+
+# node, só para testes locais
+node_modules/
+
+/.claude/
+Thumbs.db
+desktop.ini
+
+# microdados do IBGE (acesso controlado): ficam em
+# C:/Users/arthur/Desktop/Censo2022/Microdados e são só LIDOS pelo script.
+# Nunca entram nesta pasta nem no repositório.
+*.parquet
+Microdados/

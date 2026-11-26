@@ -1,0 +1,171 @@
+/* Por cima do style.css herdado do site dos censos: o layout meio a meio, a
+   busca de município e o painel de gráficos. */
+
+/* ------------------------------------------------- cores dos gráficos
+   Validadas para daltonismo nos dois temas (skill dataviz, validate_palette):
+   PCD e sem deficiência são os slots laranja e azul; homens e mulheres, aqua
+   e violeta, para não repetirem a cor de nenhum dos dois grupos. */
+:root {
+  --c-pcd: #e76624;  --c-sem: #338ced;
+  --c-h: #00a888;    --c-m: #9887ef;
+  --g1: #a63603; --g2: #e6550d; --g3: #fdae6b;
+  --e1: #3d2c96; --e2: #5638c9; --e3: #6a4ce2; --e4: #9887ef; --e5: #c9bff7;
+  --div-pos: 51,140,237; --div-neg: 220,60,61;
+}
+:root[data-theme="claro"] {
+  --c-pcd: #f47230;  --c-sem: #257de0;
+  --c-h: #00b894;    --c-m: #6a4ce2;
+  --g1: #a63603; --g2: #e6550d; --g3: #fdbf86;
+  --e1: #d9d2f7; --e2: #b3a6ef; --e3: #8d79e6; --e4: #6a4ce2; --e5: #3f2a9e;
+  --div-pos: 37,125,224; --div-neg: 220,60,61;
+}
+/* A rampa de instrução vai do escuro ao claro no tema escuro (mais estudo =
+   mais luz) e do claro ao escuro no claro. O rótulo dentro do último passo
+   muda de tinta junto, senão some. */
+:root { --e5-txt: #14181d; }
+:root[data-theme="claro"] { --e5-txt: #ffffff; }
+
+/* O atributo hidden tem de valer sempre. Várias regras herdadas dão
+   'display' a elementos que o JS esconde (o chip do recorte, a lista de
+   indicadores), e display de autor vence o hidden do navegador. */
+[hidden] { display: none !important; }
+
+/* -------------------------------------------------------------- layout */
+#sidebar { flex: 0 0 248px; }
+#graf-panel {
+  flex: 0 0 min(48vw, 760px);
+  min-width: 360px;
+  display: flex;
+  flex-direction: column;
+  background: var(--surface);
+  border-left: 1px solid var(--border);
+  overflow-y: auto;
+}
+body.gp-fechado #graf-panel { display: none; }
+#gp-toggle { position: relative; z-index: 3; align-self: center; margin-left: -1px; }
+.h-espaco { flex: 1; }
+
+.grupo-linha { display: flex; flex-direction: column; gap: 4px; margin: 12px 0 4px;
+            font-size: 11.5px; color: var(--muted); }
+.grupo-linha select {
+  width: 100%;
+  font: inherit; font-size: 12.5px; color: var(--text); background: var(--surface-2);
+  border: 1px solid var(--border); border-radius: 6px; padding: 6px 8px;
+}
+#ind-desc em { color: var(--text-2); }
+
+/* -------------------------------------------------------------- busca */
+#busca-box { position: relative; flex: 0 1 320px; }
+#busca-mun {
+  width: 100%; font: inherit; font-size: 13px; color: var(--text);
+  background: var(--surface-2); border: 1px solid var(--border); border-radius: 6px;
+  padding: 6px 10px;
+}
+#busca-mun:focus { outline: 2px solid var(--accent); outline-offset: -1px; }
+#busca-lista {
+  position: absolute; top: calc(100% + 4px); left: 0; right: 0; z-index: 30;
+  margin: 0; padding: 4px; list-style: none;
+  background: var(--surface); border: 1px solid var(--border); border-radius: 8px;
+  box-shadow: var(--shadow); max-height: 60vh; overflow-y: auto;
+}
+#busca-lista li {
+  display: flex; justify-content: space-between; gap: 10px;
+  padding: 6px 8px; border-radius: 5px; font-size: 13px; cursor: pointer;
+}
+#busca-lista li span { color: var(--muted); font-size: 11.5px; }
+#busca-lista li:hover, #busca-lista li[aria-selected="true"] { background: var(--surface-2); color: var(--accent); }
+#busca-lista li.vazio { color: var(--muted); cursor: default; }
+
+/* --------------------------------------------------------- gráficos */
+#graf-cab {
+  position: sticky; top: 0; z-index: 2;
+  display: flex; align-items: flex-start; justify-content: space-between; gap: 12px;
+  padding: 14px 18px 10px; background: var(--surface); border-bottom: 1px solid var(--border);
+}
+#graf-titulo { margin: 0; font-size: 18px; font-weight: 600; }
+#graf-sub { margin: 3px 0 0; font-size: 12px; color: var(--muted); line-height: 1.4; }
+#graf-brasil {
+  font: inherit; font-size: 12px; padding: 5px 10px; cursor: pointer; white-space: nowrap;
+  color: var(--text-2); background: var(--surface-2); border: 1px solid var(--border); border-radius: 6px;
+}
+#graf-brasil:hover { color: var(--text); }
+#graf-box { padding: 12px 16px 8px; transition: opacity 0.15s; }
+#graf-box.carregando { opacity: 0.45; }
+#graf-panel #app-footer { margin-top: auto; padding: 10px 18px 14px; }
+
+.graf-aviso {
+  margin: 0 0 10px; padding: 8px 10px; font-size: 12px; color: var(--text-2);
+  border-left: 3px solid #d29922; background: var(--surface-2); border-radius: 4px;
+}
+
+.kpis { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 8px; margin-bottom: 12px; }
+.kpi {
+  display: flex; flex-direction: column; gap: 2px; padding: 10px 12px;
+  background: var(--surface-2); border: 1px solid var(--border); border-radius: 8px;
+}
+.kpi-rot { font-size: 11px; color: var(--muted); }
+.kpi b { font-size: 22px; font-weight: 600; font-variant-numeric: tabular-nums; }
+.kpi-sub { font-size: 11px; color: var(--text-2); }
+.kpi small { font-size: 10.5px; color: var(--muted); }
+
+.graf-card {
+  margin-bottom: 12px; padding: 12px 14px 10px;
+  background: var(--surface-2); border: 1px solid var(--border); border-radius: 8px;
+}
+.graf-card header { display: flex; align-items: baseline; justify-content: space-between; gap: 10px; }
+.graf-card h3 { margin: 0; font-size: 14px; font-weight: 600; }
+.graf-png {
+  font: inherit; font-size: 10.5px; padding: 2px 7px; cursor: pointer;
+  color: var(--muted); background: none; border: 1px solid var(--border); border-radius: 4px;
+}
+.graf-png:hover { color: var(--text); border-color: var(--muted); }
+.graf-sub { margin: 3px 0 8px; font-size: 11.5px; color: var(--text-2); line-height: 1.4; }
+.graf-nota { margin: 6px 0 0; font-size: 11px; color: var(--muted); line-height: 1.4; }
+.graf-corpo svg { display: block; max-width: 100%; height: auto; overflow: visible; }
+.cor-pos { color: rgb(var(--div-pos)); font-weight: 600; }
+.cor-neg { color: rgb(var(--div-neg)); font-weight: 600; }
+
+.graf-legenda { display: flex; flex-wrap: wrap; gap: 4px 14px; margin-top: 8px; font-size: 11px; color: var(--text-2); }
+.graf-legenda > span { display: inline-flex; align-items: center; gap: 5px; }
+.graf-legenda i { display: inline-block; width: 10px; height: 10px; border-radius: 2px; }
+
+.graf-toggle { display: inline-flex; margin-left: 4px; vertical-align: middle; }
+.graf-toggle button {
+  font: inherit; font-size: 10.5px; padding: 2px 7px; cursor: pointer;
+  color: var(--text-2); background: var(--surface); border: 1px solid var(--border);
+}
+.graf-toggle button:first-child { border-radius: 4px 0 0 4px; }
+.graf-toggle button:last-child { border-radius: 0 4px 4px 0; border-left: none; }
+.graf-toggle button.ativo { color: var(--on-accent); background: var(--accent); border-color: var(--accent); }
+
+.tab-tipos-wrap { overflow-x: auto; }
+.tab-tipos { border-collapse: separate; border-spacing: 2px; font-size: 11.5px; font-variant-numeric: tabular-nums; }
+.tab-tipos th { font-weight: 500; color: var(--muted); font-size: 10.5px; padding: 3px 6px; text-align: center; white-space: nowrap; }
+.tab-tipos tbody th { text-align: right; color: var(--text-2); font-size: 11.5px; }
+.tab-tipos tr.base th, .tab-tipos tr.pcd th { color: var(--text); font-weight: 600; }
+.tab-tipos tr.base td { box-shadow: inset 0 -2px 0 var(--border); }
+.tab-tipos td { padding: 4px 7px; text-align: right; color: var(--text); border-radius: 3px; min-width: 52px; }
+.tab-tipos td.vazio { color: var(--muted); }
+
+#graf-tip {
+  position: fixed; z-index: 50; pointer-events: none; max-width: 260px;
+  padding: 7px 9px; font-size: 12px; line-height: 1.45;
+  background: var(--tooltip-bg); color: var(--tooltip-text);
+  border: 1px solid var(--border); border-radius: 6px; box-shadow: var(--shadow);
+}
+#graf-tip b { font-weight: 600; }
+
+/* ------------------------------------------------------------ telas */
+@media (max-width: 1100px) {
+  #sidebar { flex-basis: 210px; }
+  #busca-box { flex-basis: 220px; }
+}
+@media (max-width: 900px) {
+  html, body { height: auto; }
+  #app-header { flex-wrap: wrap; }
+  #app-layout { flex-direction: column; height: auto; }
+  #sidebar { flex: none; border-right: none; border-bottom: 1px solid var(--border); }
+  #map-panel { flex: none; height: 70vh; }
+  #gp-toggle { display: none; }
+  #graf-panel { flex: none; min-width: 0; border-left: none; overflow: visible; }
+}

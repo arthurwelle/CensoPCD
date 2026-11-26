@@ -1,0 +1,164 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Metodologia · Pessoas com deficiência no Censo 2022</title>
+  <script>
+    try {
+      const t = localStorage.getItem('tema');
+      if (t && t !== 'escuro') document.documentElement.dataset.theme = t;
+    } catch { /* modo privado */ }
+  </script>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Crect width='16' height='16' rx='3' fill='%230d1117'/%3E%3Crect x='2.5' y='2.5' width='5' height='11' rx='1' fill='%23e76624'/%3E%3Crect x='8.5' y='6.5' width='5' height='7' rx='1' fill='%23338ced'/%3E%3C/svg%3E">
+  <link rel="stylesheet" href="./css/style.css">
+  <link rel="stylesheet" href="./css/pcd.css">
+</head>
+<body class="pagina-texto">
+  <header id="app-header">
+    <h1>Pessoas com deficiência<span class="h1-sub">metodologia</span></h1>
+    <span class="h-espaco"></span>
+    <a class="link-voltar" href="./index.html">← mapa e gráficos</a>
+    <button id="btn-tema" type="button" title="Mudar para tema claro"></button>
+  </header>
+
+  <main id="met-main" class="texto-longo">
+    <p class="lede">Tudo aqui sai dos microdados da amostra do Censo Demográfico
+      2022, na versão de acesso controlado do IBGE, com 21,5 milhões de pessoas
+      entrevistadas. Cada número é uma estimativa ponderada pelo peso amostral.</p>
+
+    <section>
+      <h2>Quem é pessoa com deficiência</h2>
+      <p>O critério é o do IBGE, que segue o Grupo de Washington. O questionário
+        da amostra pergunta, para cada pessoa de 2 anos ou mais, o grau de
+        dificuldade em cinco domínios:</p>
+      <ul>
+        <li><strong>enxergar</strong>, mesmo de óculos ou lentes (<code>P0420</code>);</li>
+        <li><strong>ouvir</strong>, mesmo com aparelho auditivo (<code>P0430</code>);</li>
+        <li><strong>andar ou subir degraus</strong>, mesmo com prótese, bengala ou aparelho (<code>P0440</code>);</li>
+        <li><strong>pegar pequenos objetos ou abrir e fechar recipientes</strong> (<code>P0450</code>);</li>
+        <li><strong>funções mentais</strong>: realizar atividades habituais, comunicar-se, aprender, lembrar, cuidar de si (<code>P0460</code>).</li>
+      </ul>
+      <p>Cada resposta tem quatro graus: não consegue de modo algum, muita
+        dificuldade, alguma dificuldade, nenhuma dificuldade. <strong>É pessoa com
+        deficiência quem responde "não consegue" ou "muita dificuldade" em ao
+        menos um domínio.</strong> É a variável <code>P0470</code> do microdado; conferido
+        no microdado, ela coincide exatamente com essa regra.</p>
+      <p>Com essa definição o Brasil tem 14,4 milhões de pessoas com deficiência,
+        7,3% da população de 2 anos ou mais, o número que o IBGE publicou. A
+        extração para se não bater.</p>
+    </section>
+
+    <section>
+      <h2>Os grupos</h2>
+      <table class="tab">
+        <thead><tr><th>grupo</th><th>quem entra</th></tr></thead>
+        <tbody>
+          <tr><td>Com deficiência</td><td><code>P0470 = 1</code></td></tr>
+          <tr><td>Sem deficiência</td><td><code>P0470 = 2</code>: o resto da população de 2 anos ou mais</td></tr>
+          <tr><td>Visual, auditiva, motora, mãos e braços, mental</td><td>não consegue ou muita dificuldade naquele domínio</td></tr>
+          <tr><td>Duas ou mais</td><td>não consegue ou muita dificuldade em dois domínios ou mais</td></tr>
+          <tr><td>Autismo</td><td>diagnóstico de autismo por profissional de saúde (<code>P1200 = 1</code>)</td></tr>
+          <tr><td>Só alguma dificuldade</td><td>sem deficiência pelo critério, mas com "alguma dificuldade" em ao menos um domínio</td></tr>
+          <tr><td>Nenhuma dificuldade</td><td>nenhuma dificuldade nos cinco domínios</td></tr>
+        </tbody>
+      </table>
+      <p><strong>Os grupos se sobrepõem.</strong> Quem tem deficiência visual e
+        motora conta nas duas linhas e em "duas ou mais"; os grupos por tipo não
+        somam o total. <strong>Autismo é quesito à parte</strong> e não entra no
+        critério de deficiência, que é funcional: uma pessoa autista sem
+        dificuldade nos cinco domínios não é pessoa com deficiência por esta
+        definição.</p>
+      <p>"Só alguma dificuldade" está aqui porque é a fronteira do critério. Se
+        esse grupo se parece com quem tem deficiência, a linha de corte separa
+        gente parecida; se se parece com quem não tem, a linha separa bem.</p>
+    </section>
+
+    <section>
+      <h2>O mapa</h2>
+      <p>Três níveis: estado, município e área de ponderação, que é a menor
+        divisão em que a amostra do Censo é representativa. Por área de
+        ponderação só existem os grupos com e sem deficiência e a população
+        total: os grupos por tipo têm amostra pequena demais abaixo do
+        município.</p>
+      <p>Para cada indicador há quatro leituras: o valor das pessoas com
+        deficiência, o das pessoas sem deficiência, a <strong>diferença</strong>
+        (com menos sem, em pontos percentuais ou em reais) e a
+        <strong>razão</strong> (com dividido por sem; 1 é igualdade). A diferença e
+        a razão são pintadas numa escala de duas cores centrada no zero (ou no 1):
+        vermelho onde as pessoas com deficiência estão pior, azul onde estão
+        melhor, cinza onde não há distância.</p>
+      <p><strong>Piso de amostra:</strong> a unidade fica sem cor quando o grupo
+        tem menos de 30 pessoas entrevistadas. Na diferença e na razão, o piso
+        vale para os dois grupos.</p>
+      <p><strong>Busca:</strong> a caixa no alto aceita município ou estado, sem
+        acento. Escolher recorta o mapa na unidade (o município acende as suas
+        áreas de ponderação; o estado, os seus municípios) e leva os gráficos
+        junto. O endereço da página guarda a escolha: <code>?m=3151800</code> abre
+        direto em Poços de Caldas.</p>
+    </section>
+
+    <section>
+      <h2>Os gráficos</h2>
+      <p>São de uma unidade de cada vez: Brasil, um estado ou um município.
+        Clicar numa área de ponderação mostra os gráficos do município dela.</p>
+      <p><strong>Distribuição de renda.</strong> Cada pessoa é posta num décimo do
+        rendimento domiciliar per capita, ponderado por pessoa: o 1º décimo são os
+        10% de pessoas que vivem nos domicílios de menor renda por morador. Há
+        dois recortes. <em>Décimos do Brasil</em> diz onde a pessoa está no país.
+        <em>Décimos do município</em> põe cada pessoa na distribuição do seu
+        próprio município, e compara com os vizinhos sem o efeito de morar num
+        lugar rico ou pobre por inteiro. Se deficiência não tivesse relação com
+        renda, cada grupo teria 10% em cada décimo. Quem mora em domicílio
+        coletivo não tem renda domiciliar e fica fora deste gráfico.</p>
+      <p><strong>Idade.</strong> Deficiência é muito mais comum na velhice: no
+        Brasil, 36% das pessoas com deficiência têm 65 anos ou mais, contra 9%
+        das sem deficiência. Boa parte das diferenças de trabalho, renda e
+        escolaridade passa por aí. O site não padroniza por idade: mostra a
+        população como ela é, e o gráfico de idade fica ao lado para lembrar.</p>
+    </section>
+
+    <section>
+      <h2>Indicadores</h2>
+      <table class="tab">
+        <thead><tr><th>indicador</th><th>universo</th><th>conta</th></tr></thead>
+        <tbody>
+          <tr><td>Alfabetização</td><td>15 anos ou mais</td><td><code>P0640 = 1</code></td></tr>
+          <tr><td>Frequenta escola</td><td>6 a 17 anos</td><td><code>P0650 = 1</code></td></tr>
+          <tr><td>Nível de instrução</td><td>25 anos ou mais</td><td><code>P0760</code>: 1 sem instrução, 2 fundamental incompleto, 3–4 fundamental completo, 5–6 médio completo, 7 superior completo</td></tr>
+          <tr><td>Participação</td><td>14 anos ou mais</td><td>na força de trabalho, <code>P0930 = 1</code></td></tr>
+          <tr><td>Nível de ocupação</td><td>14 anos ou mais</td><td>ocupada, <code>P0950 = 1</code></td></tr>
+          <tr><td>Desocupação</td><td>na força de trabalho</td><td><code>P0950 = 0</code></td></tr>
+          <tr><td>Carteira assinada</td><td>empregados</td><td><code>P1000 = 1</code></td></tr>
+          <tr><td>Previdência</td><td>ocupados</td><td><code>P0940 = 1</code></td></tr>
+          <tr><td>Rendimento médio</td><td>quem tem rendimento</td><td><code>P1110</code> (todas as fontes) e <code>P1080</code> (trabalho)</td></tr>
+          <tr><td>Rendimento domiciliar per capita</td><td>em domicílio particular</td><td><code>D0360</code>, média por pessoa</td></tr>
+          <tr><td>Abaixo de ¼ e ½ salário mínimo</td><td>em domicílio particular</td><td><code>D0360</code> abaixo de R$ 303 e de R$ 606 (salário mínimo de 2022: R$ 1.212). ¼ é o critério de renda do BPC</td></tr>
+          <tr><td>Sem rendimento</td><td>14 anos ou mais</td><td><code>P1110</code> nulo ou zero</td></tr>
+          <tr><td>Aposentadoria, pensão, BPC…</td><td>14 anos ou mais</td><td><code>P1090 = 1</code>. A pergunta junta aposentadoria, pensão, Bolsa Família, BPC e aluguel, e não separa</td></tr>
+          <tr><td>Mora sozinha</td><td>em domicílio particular</td><td><code>D0150 = 1</code></td></tr>
+          <tr><td>Internet, saneamento</td><td>em domicílio particular</td><td><code>D0330</code>; água da rede, esgoto por rede ou fossa séptica e banheiro exclusivo</td></tr>
+        </tbody>
+      </table>
+      <p><strong>Dinheiro em reais de janeiro de 2026</strong>, deflacionado pelo
+        INPC de setembro de 2022 a janeiro de 2026 (fator 1,1467), a mesma base
+        do site dos censos. As linhas de ¼ e ½ salário mínimo são aplicadas antes,
+        sobre o valor de 2022.</p>
+    </section>
+
+    <section>
+      <h2>De onde vem</h2>
+      <p>O script <code>scripts/01_extracao_pcd.R</code> lê os microdados em
+        parquet com DuckDB e grava tudo o que o site carrega em
+        <code>site/data/</code>. Os microdados são de acesso controlado e não vão
+        para o repositório; o que se publica é o resultado agregado. Malhas do
+        IBGE via <a href="https://ipeagit.github.io/geobr/">geobr</a>; gráficos em
+        <a href="https://d3js.org/">d3</a>; mapa em MapLibre e PMTiles.</p>
+    </section>
+  </main>
+  <script type="module">
+    import { initTema } from './js/tema.js';
+    initTema();
+  </script>
+</body>
+</html>
